@@ -1,7 +1,7 @@
 """Base de estados dos enlaces do simulador OSPF."""
 from copy import deepcopy
 from lsa import Flooding
-
+from dijkstra import dijkstra
 
 class LSDB:
     def __init__(self, rede):
@@ -34,6 +34,44 @@ class LSDB:
     def sincronizadas(self):
         bases = list(self.bases.values())
         return not bases or all(base == bases[0] for base in bases)
+
+    def calcular_rotas(self, origem):
+        grafo = self.grafo(origem)
+
+        distancias, predecessores = dijkstra(
+            grafo,
+            origem
+        )
+
+        rotas = {}
+
+        for destino in grafo:
+            if distancias[destino] == float("inf"):
+                rotas[destino] = {
+                    "custo": float("inf"),
+                    "proximo_salto": None,
+                    "caminho": []
+                }
+                continue
+
+            caminho = []
+            atual = destino
+
+            while atual is not None:
+                caminho.append(atual)
+                atual = predecessores[atual]
+
+            caminho.reverse()
+
+            rotas[destino] = {
+                "custo": distancias[destino],
+                "proximo_salto": (
+                    caminho[1] if len(caminho) > 1 else None
+                ),
+                "caminho": caminho
+            }
+
+        return rotas
 
 
 def montar_lsdb(rede, origem=None):
