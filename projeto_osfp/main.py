@@ -1,6 +1,6 @@
-
 from topologia import topologia_exemplo
 from lsdb import LSDB
+from roteamento import gerar_tabela, exibir_tabela
 
 
 def main():
@@ -41,36 +41,9 @@ def main():
     print("\n[4] CÁLCULO DAS ROTAS")
 
     for roteador in sorted(rede.roteadores):
-
-        print(f"\nTabela de roteamento de {roteador}")
-        print("-" * 50)
-
         rotas = lsdb.calcular_rotas(roteador)
-
-        print(
-            f"{'Destino':<12}"
-            f"{'Custo':<12}"
-            f"{'Próximo salto':<16}"
-            f"Caminho"
-        )
-
-        for destino, rota in rotas.items():
-
-            custo = rota["custo"]
-            proximo_salto = rota["proximo_salto"]
-
-            caminho = (
-                " -> ".join(rota["caminho"])
-                if rota["caminho"]
-                else "Inalcançável"
-            )
-
-            print(
-                f"{destino:<12}"
-                f"{custo:<12}"
-                f"{str(proximo_salto):<16}"
-                f"{caminho}"
-            )
+        tabela = gerar_tabela(roteador, rotas)
+        exibir_tabela(roteador, tabela)
 
 
 if __name__ == "__main__":
